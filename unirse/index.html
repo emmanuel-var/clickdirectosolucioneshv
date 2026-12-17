@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0f172a">
+  <title>Unirme a un taller · TorqPro</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0f172a; color: #0f172a; padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 20px;
+      padding: 28px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.35); text-align: center;
+    }
+    .logo {
+      width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px; background: #f97316;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 32px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p { color: #475569; font-size: 15px; line-height: 1.45; margin: 0 0 16px; }
+    .code {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 30px; font-weight: 800;
+      letter-spacing: 2px; background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 14px;
+      padding: 14px 8px; margin: 8px 0 18px; word-break: break-all;
+    }
+    .btn {
+      display: block; width: 100%; padding: 15px; border-radius: 14px; font-size: 17px; font-weight: 700;
+      text-decoration: none; border: 0; cursor: pointer; margin-bottom: 10px;
+    }
+    .primary { background: #f97316; color: #fff; }
+    .secondary { background: #e2e8f0; color: #0f172a; }
+    .play { background: #0f172a; color: #fff; }
+    ol { text-align: left; color: #334155; font-size: 14px; line-height: 1.5; padding-left: 20px; margin: 18px 0 0; }
+    .note { font-size: 12.5px; color: #64748b; margin-top: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">🔧</div>
+    <h1 id="title">Te invitaron a un taller en TorqPro</h1>
+    <p id="subtitle">Usa este código para unirte al equipo. El acceso para empleados es gratis.</p>
+
+    <div class="code" id="code" aria-live="polite">—</div>
+
+    <a class="btn primary" id="openBtn" href="#">Abrir en TorqPro</a>
+    <button class="btn secondary" id="copyBtn" type="button">Copiar código</button>
+    <a class="btn play" id="playBtn" href="https://play.google.com/store/apps/details?id=com.hummels.torqpro" rel="noopener">Descargar en Google Play</a>
+
+    <ol id="steps">
+      <li>Toca <b>Abrir en TorqPro</b>. Si no tienes la app, te llevará a Google Play.</li>
+      <li>Si acabas de instalarla, regresa a esta página y vuelve a tocar <b>Abrir en TorqPro</b>.</li>
+      <li>Escribe tu nombre y toca <b>Unirme al Taller</b>.</li>
+    </ol>
+
+    <p class="note" id="note">TorqPro Taller Mecánico está disponible para Android.</p>
+    <p class="note hidden" id="invalid">El enlace no trae un código válido. Pide al dueño del taller que te lo envíe de nuevo.</p>
+  </main>
+
+  <script>
+    (function () {
+      var PACKAGE = "com.hummels.torqpro";
+      var PLAY = "https://play.google.com/store/apps/details?id=" + PACKAGE;
+      var en = !/^es\b/i.test(navigator.language || "es");
+      var t = en ? {
+        title: "You've been invited to a shop on TorqPro",
+        subtitle: "Use this code to join the team. Employee access is free.",
+        open: "Open in TorqPro", copy: "Copy code", copied: "Copied ✓", play: "Get it on Google Play",
+        steps: ["Tap <b>Open in TorqPro</b>. If you don't have the app, it will take you to Google Play.",
+                "If you just installed it, come back to this page and tap <b>Open in TorqPro</b> again.",
+                "Enter your name and tap <b>Join Shop</b>."],
+        note: "TorqPro Mechanic Shop is available for Android.",
+        invalid: "This link has no valid code. Ask the shop owner to send it again."
+      } : null;
+
+      // Solo se aceptan códigos con el formato de la app (evita inyectar texto en la página o en la app).
+      var raw = new URLSearchParams(location.search).get("code") || "";
+      var code = raw.trim().toUpperCase();
+      var valid = /^[A-Z0-9-]{4,16}$/.test(code);
+
+      if (t) {
+        document.documentElement.lang = "en";
+        document.getElementById("title").textContent = t.title;
+        document.getElementById("subtitle").textContent = t.subtitle;
+        document.getElementById("openBtn").textContent = t.open;
+        document.getElementById("copyBtn").textContent = t.copy;
+        document.getElementById("playBtn").textContent = t.play;
+        document.getElementById("note").textContent = t.note;
+        document.getElementById("invalid").textContent = t.invalid;
+        var lis = document.querySelectorAll("#steps li");
+        for (var i = 0; i < lis.length; i++) lis[i].innerHTML = t.steps[i];
+      }
+
+      var openBtn = document.getElementById("openBtn");
+      var copyBtn = document.getElementById("copyBtn");
+
+      if (!valid) {
+        document.getElementById("code").textContent = "—";
+        openBtn.classList.add("hidden");
+        copyBtn.classList.add("hidden");
+        document.getElementById("invalid").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("code").textContent = code;
+      var isAndroid = /Android/i.test(navigator.userAgent);
+      // En Android: abre la app con el código; si no está instalada, Chrome manda a Google Play.
+      openBtn.href = isAndroid
+        ? "intent://join?code=" + encodeURIComponent(code) +
+          "#Intent;scheme=torqpro;package=" + PACKAGE +
+          ";S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"
+        : PLAY;
+
+      copyBtn.addEventListener("click", function () {
+        var done = function () {
+          copyBtn.textContent = t ? t.copied : "Copiado ✓";
+          setTimeout(function () { copyBtn.textContent = t ? t.copy : "Copiar código"; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, function () { prompt("", code); });
+        } else {
+          prompt("", code);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
